@@ -1,5 +1,7 @@
 // main.js
 
+console.log("HELLO! MAIN.JS IS ACTUALLY RUNNING!");
+
 // CONSTANTS
 const RECIPE_URLS = [
   'https://adarsh249.github.io/Lab8-Starter/recipes/1_50-thanksgiving-side-dishes.json',
@@ -17,6 +19,7 @@ window.addEventListener('DOMContentLoaded', init);
 async function init() {
   // initialize ServiceWorker
   initializeServiceWorker();
+  
   // Get the recipes from localStorage
   let recipes;
   try {
@@ -24,6 +27,7 @@ async function init() {
   } catch (err) {
     console.error(err);
   }
+  
   // Add each recipe to the <main> element
   addRecipesToDocument(recipes);
 }
@@ -34,26 +38,24 @@ async function init() {
  */
 function initializeServiceWorker() {
   // EXPLORE - START (All explore numbers start with B)
-  /*******************/
-  // ServiceWorkers have many uses, the most common of which is to manage
-  // local caches, intercept network requests, and conditionally serve from
-  // those local caches. This increases performance since users aren't
-  // re-downloading the same resources every single page visit. This also allows
-  // websites to have some (if not all) functionality offline! I highly
-  // recommend reading up on ServiceWorkers on MDN before continuing.
-  /*******************/
-  // We first must register our ServiceWorker here before any of the code in
-  // sw.js is executed.
   // B1. TODO - Check if 'serviceWorker' is supported in the current browser
-  // B2. TODO - Listen for the 'load' event on the window object.
-  // Steps B3-B6 will be *inside* the event listener's function created in B2
-  // B3. TODO - Register './sw.js' as a service worker (The MDN article
-  //            "Using Service Workers" will help you here)
-  // B4. TODO - Once the service worker has been successfully registered, console
-  //            log that it was successful.
-  // B5. TODO - In the event that the service worker registration fails, console
-  //            log that it has failed.
-  // STEPS B6 ONWARDS WILL BE IN /sw.js
+  if ('serviceWorker' in navigator) {
+    // B2. TODO - Listen for the 'load' event on the window object.
+    window.addEventListener('load', () => {
+      // Steps B3-B6 will be *inside* the event listener's function created in B2
+      
+      // B3. TODO - Register './sw.js' as a service worker
+      navigator.serviceWorker.register('./sw.js')
+        .then((registration) => {
+          // B4. TODO - Once the service worker has been successfully registered, console log it
+          console.log('ServiceWorker registration successful with scope: ', registration.scope);
+        })
+        .catch((err) => {
+          // B5. TODO - In the event that the service worker registration fails, console log it
+          console.error('ServiceWorker registration failed: ', err);
+        });
+    });
+  }
 }
 
 /**
@@ -66,14 +68,13 @@ function initializeServiceWorker() {
  */
 async function getRecipes() {
   // EXPOSE - START (All expose numbers start with A)
-  
   // A1. TODO - Check local storage to see if there are any recipes.
   //            If there are recipes, return them.
   let localRecipes = localStorage.getItem('recipes');
   if (localRecipes) {
     return JSON.parse(localRecipes);
   }
-
+  
   /**************************/
   // The rest of this method will be concerned with requesting the recipes
   // from the network
@@ -81,43 +82,27 @@ async function getRecipes() {
   // A2. TODO - Create an empty array to hold the recipes that you will fetch
   let recipes = [];
   
-  // A3. TODO - Return a new Promise. If you are unfamiliar with promises, MDN
-  //            has a great article on them. A promise takes one parameter - A
-  //            function (we call these callback functions). That function will
-  //            take two parameters - resolve, and reject. These are functions
-  //            you can call to either resolve the Promise or Reject it.
+  // A3. TODO - Return a new Promise.
   return new Promise(async (resolve, reject) => {
     /**************************/
     // A4-A11 will all be *inside* the callback function we passed to the Promise
-    // we're returning
     /**************************/
     
     // A4. TODO - Loop through each recipe in the RECIPE_URLS array constant
-    //            declared above
     for (let i = 0; i < RECIPE_URLS.length; i++) {
-      
       // A5. TODO - Since we are going to be dealing with asynchronous code, create
-      //            a try / catch block. A6-A9 will be in the try portion, A10-A11
-      //            will be in the catch portion.
+      //            a try / catch block.
       try {
-        // A6. TODO - For each URL in that array, fetch the URL - MDN also has a great
-        //            article on fetch(). NOTE: Fetches are ASYNCHRONOUS, meaning that
-        //            you must either use "await fetch(...)" or "fetch.then(...)". This
-        //            function is using the async keyword so we recommend "await"
+        // A6. TODO - For each URL in that array, fetch the URL
         let response = await fetch(RECIPE_URLS[i]);
         
         // A7. TODO - For each fetch response, retrieve the JSON from it using .json().
-        //            NOTE: .json() is ALSO asynchronous, so you will need to use
-        //            "await" again
         let recipe = await response.json();
         
         // A8. TODO - Add the new recipe to the recipes array
         recipes.push(recipe);
         
-        // A9. TODO - Check to see if you have finished retrieving all of the recipes,
-        //            if you have, then save the recipes to storage using the function
-        //            we have provided. Then, pass the recipes array to the Promise's
-        //            resolve() method.
+        // A9. TODO - Check to see if you have finished retrieving all of the recipes
         if (recipes.length === RECIPE_URLS.length) {
           saveRecipesToStorage(recipes);
           resolve(recipes);
@@ -125,7 +110,6 @@ async function getRecipes() {
       } catch (err) {
         // A10. TODO - Log any errors from catch using console.error
         console.error(err);
-        
         // A11. TODO - Pass any errors to the Promise's reject() function
         reject(err);
       }
